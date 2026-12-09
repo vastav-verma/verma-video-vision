@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio – Verma Video Vision V3</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#D4AF5A;--gold2:#B8912A;--sw:260px;--bg:#0a0a0a;--bg2:#0e0e0e}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#fff;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sw);height:100vh;background:var(--bg2);
+  position:fixed;left:0;top:0;z-index:1000;
+  display:flex;flex-direction:column;
+  border-right:1px solid rgba(212,175,90,.15);
+  transition:transform .4s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+#sidebar.closed{transform:translateX(-100%)}
+
+.sb-logo{padding:1.8rem 1.6rem 1.6rem;border-bottom:1px solid rgba(212,175,90,.12)}
+.sb-hex{width:48px;height:48px;background:var(--gold);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:#000;margin-bottom:.8rem}
+.sb-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:#fff;line-height:1.3}
+.sb-city{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:.2rem}
+#sidebar nav{padding:1.2rem 0;flex:1;overflow-y:auto}
+#sidebar nav a{display:flex;align-items:center;gap:.8rem;padding:.78rem 1.6rem;color:rgba(255,255,255,.5);text-decoration:none;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;border-left:2px solid transparent;transition:.2s}
+#sidebar nav a svg{width:14px;height:14px;flex-shrink:0;opacity:.5;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:.2s}
+#sidebar nav a:hover,#sidebar nav a.active{color:#fff;border-left-color:var(--gold);background:rgba(212,175,90,.07)}
+#sidebar nav a:hover svg,#sidebar nav a.active svg{opacity:1}
+.sb-cta{padding:1.2rem 1.6rem;border-top:1px solid rgba(212,175,90,.12)}
+.sb-cta a{display:block;text-align:center;padding:.75rem;background:var(--gold);color:#000;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;text-decoration:none;transition:.2s}
+.sb-cta a:hover{background:var(--gold2)}
+.sb-foot{padding:.9rem 1.6rem;font-size:.62rem;color:rgba(255,255,255,.2)}
+
+/* ── TOGGLE ── */
+#tog{
+  position:fixed;top:1rem;left:1rem;z-index:1100;
+  width:40px;height:40px;background:var(--bg2);
+  border:1px solid rgba(212,175,90,.35);border-radius:5px;
+  cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;padding:0;
+  transition:border-color .2s;
+}
+#tog:hover{border-color:var(--gold)}
+#tog span{display:block;width:18px;height:1.5px;background:var(--gold);transition:.3s;transform-origin:center}
+#tog.x span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+#tog.x span:nth-child(2){opacity:0;transform:scaleX(0)}
+#tog.x span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* ── OVERLAY ── */
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:900;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#ov.on{display:block}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sw);transition:margin-left .4s cubic-bezier(.4,0,.2,1);min-width:0}
+#main.expanded{margin-left:0}
+
+/* ── PAGE HEADER ── */
+.ph{min-height:42vh;background:var(--bg2);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:5rem 3rem 3rem}
+.ph-bg{position:absolute;inset:0;opacity:.2;filter:grayscale(30%)}
+.ph-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--bg2) 35%,rgba(14,14,14,.5) 70%,rgba(14,14,14,.2))}
+.ph-c{position:relative;z-index:2}
+.bc{font-size:.65rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.bc a{color:rgba(255,255,255,.3);text-decoration:none;transition:.2s}
+.bc a:hover{color:var(--gold)}
+.ph h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5.5vw,5rem);font-weight:900;color:#fff;line-height:.95}
+.ph h1 em{font-style:italic;color:var(--gold)}
+.ph p{color:rgba(255,255,255,.4);margin-top:.9rem;font-weight:300;font-size:.88rem;line-height:1.7;max-width:520px}
+
+/* ── FILTER BAR ── */
+.filter{
+  background:var(--bg2);padding:.9rem 3rem;
+  border-bottom:1px solid rgba(212,175,90,.1);
+  display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;
+  position:sticky;top:0;z-index:100;
+}
+.fl{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-right:.4rem;flex-shrink:0;white-space:nowrap}
+.fb{
+  padding:.42rem 1.1rem;border:1px solid rgba(255,255,255,.12);
+  background:transparent;font-family:'DM Sans',sans-serif;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  cursor:pointer;transition:.2s;color:rgba(255,255,255,.45);white-space:nowrap;
+}
+.fb.act,.fb:hover{background:var(--gold);color:#000;border-color:var(--gold)}
+
+/* ── GALLERY ── */
+.gal-wrap{padding:2.5rem 3rem}
+.gal{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  /* Use auto rows so tall cards expand naturally */
+  grid-auto-rows:240px;
+}
+.gi{
+  position:relative;cursor:pointer;overflow:hidden;
+  background:#111;border-radius:2px;
+}
+.gi.tall{grid-row:span 2}
+.gi img{
+  width:100%;height:100%;
+  object-fit:cover;display:block;
+  transition:transform .6s cubic-bezier(.4,0,.2,1),filter .5s;
+}
+.gi:hover img{transform:scale(1.07);filter:brightness(.4)}
+.g-ov{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,8,8,.92) 0%,transparent 55%);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1.2rem;opacity:0;transition:.35s;
+}
+.gi:hover .g-ov{opacity:1}
+.play{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.7);
+  width:52px;height:52px;border:2px solid var(--gold);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(212,175,90,.15);transition:.4s;
+}
+.gi:hover .play{transform:translate(-50%,-50%) scale(1)}
+.play svg{width:15px;height:15px;fill:var(--gold);margin-left:3px}
+.gtag{
+  position:absolute;top:.8rem;left:.8rem;
+  background:var(--gold);color:#000;
+  font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;
+  padding:.25rem .65rem;font-weight:500;
+}
+.g-ov h4{font-family:'Playfair Display',serif;font-size:1rem;color:#fff;font-weight:700;margin-bottom:.2rem}
+.g-ov span{font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+
+/* ── TESTIMONIALS ── */
+.testi{background:var(--bg2);padding:4rem 3rem}
+.testi h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.4rem);font-weight:900;color:#fff;text-align:center;margin-bottom:.4rem}
+.testi h2 em{font-style:italic;color:var(--gold)}
+.tsub{text-align:center;color:rgba(255,255,255,.3);font-size:.82rem;margin-bottom:3rem}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.tc{background:rgba(255,255,255,.02);padding:1.8rem;border:1px solid rgba(212,175,90,.1);border-top:2px solid var(--gold)}
+.stars{color:var(--gold);font-size:.82rem;letter-spacing:.12em;margin-bottom:.9rem}
+.tc p{color:rgba(255,255,255,.5);font-size:.85rem;line-height:1.85;font-weight:300;font-style:italic;margin-bottom:1.3rem}
+.ta{display:flex;align-items:center;gap:.8rem}
+.av{width:38px;height:38px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#000;flex-shrink:0}
+.ta strong{display:block;font-size:.82rem;color:#fff;font-weight:500}
+.ta span{font-size:.68rem;color:rgba(255,255,255,.3)}
+
+/* ── CTA STRIP ── */
+.cstrip{
+  background:var(--gold);padding:2.5rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:2rem;flex-wrap:wrap;
+}
+.cstrip h3{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:#000}
+.cstrip p{color:rgba(0,0,0,.5);font-size:.85rem;margin-top:.25rem}
+.btn-dk{
+  padding:.85rem 2.2rem;background:#000;color:var(--gold);
+  font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;
+  font-weight:500;text-decoration:none;white-space:nowrap;
+  display:inline-block;transition:.2s;border:1px solid transparent;
+}
+.btn-dk:hover{background:#1a1a1a}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
+.rv.vis{opacity:1;transform:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:220px}
+  .gi.tall{grid-row:span 2}
+  .tgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:767px){
+  #main{margin-left:0 !important}
+  .filter{padding:.9rem 1.2rem}
+  .gal-wrap{padding:1.5rem}
+  .testi{padding:3rem 1.5rem}
+  .cstrip{padding:2rem 1.5rem;flex-direction:column;text-align:center}
+  .ph{padding:4rem 1.5rem 2.5rem}
+}
+@media(max-width:640px){
+  .gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:170px}
+  .gi.tall{grid-row:span 2}
+  .tgrid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .gal{grid-template-columns:1fr;grid-auto-rows:220px}
+  .gi.tall{grid-row:span 1}
+}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-hex">V3</div>
+    <div class="sb-name">Verma Video Vision</div>
+    <div class="sb-city">Ludhiana · Punjab</div>
+  </div>
+  <nav>
+    <a href="index.html">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Home
+    </a>
+    <a href="works.html" class="active">
+      <svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>
+      Portfolio
+    </a>
+    <a href="booking.html">
+      <svg viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Book Now
+    </a>
+  </nav>
+  <div class="sb-cta"><a href="booking.html">Reserve Your Date</a></div>
+  <div class="sb-foot">© 2025 Verma Video Vision</div>
+</aside>
+
+<div id="ov" onclick="closeSb()"></div>
+<button id="tog" aria-label="Toggle menu" onclick="toggleSb()"><span></span><span></span><span></span></button>
+
+<div id="main">
+
+  <div class="ph">
+    <div class="ph-bg"></div>
+    <div class="ph-grad"></div>
+    <div class="ph-c">
+      <p class="bc"><a href="index.html">Home</a> / Portfolio</p>
+      <h1>Our <em>Finest</em> Work</h1>
+      <p>Click any project to view the full film on YouTube. Each project is a story we were honoured to tell.</p>
+    </div>
+  </div>
+
+  <div class="filter">
+    <span class="fl">Filter:</span>
+    <button class="fb act" data-f="all">All</button>
+    <button class="fb" data-f="wedding">Wedding</button>
+    <button class="fb" data-f="prewedding">Pre-Wedding</button>
+    <button class="fb" data-f="engagement">Engagement</button>
+    <button class="fb" data-f="event">Events</button>
+  </div>
+
+  <div class="gal-wrap">
+    <div class="gal" id="gal">
+
+      <div class="gi tall rv" data-cat="wedding" data-v="https://www.youtube.com/watch?v=5KJndSiKU8E">
+        <img src="Screenshot (764).png" alt="Bhavna & Abhishek Wedding">
+        <div class="gtag">Wedding</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>Bhavna &amp; Abhishek</h4><span>Grand Punjabi Wedding · 2024</span></div>
+      </div>
+
+      <div class="gi rv" data-cat="prewedding" data-v="https://youtu.be/fmKCDp0mPE8">
+        <img src="Screenshot (765).png" alt="Saurav & Gayatri Pre-Wedding">
+        <div class="gtag">Pre-Wedding</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>Saurav &amp; Gayatri</h4><span>Riverside Pre-Wedding · 2026</span></div>
+      </div>
+
+      <div class="gi rv" data-cat="engagement" data-v="https://youtu.be/OPc6Zf4kOiw">
+        <img src="Screenshot (769).png" alt="Madhav & Aishwarya Engagement">
+        <div class="gtag">Engagement</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>Madhav &amp; Aishwarya</h4><span>Engagement · 2024</span></div>
+      </div>
+
+      <div class="gi rv" data-cat="event" data-v="https://youtu.be/uSLXMZSZPFE?si=x38AITxnRk6_TArL">
+        <img src="Screenshot (777).png" alt="Birthday Film">
+        <div class="gtag">Birthday</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>Jaskirat Turns One</h4><span>Birthday Film · 2025</span></div>
+      </div>
+
+      <div class="gi tall rv" data-cat="wedding" data-v="https://youtu.be/QnzsUMCR5TE?si=F_LxQZIW8FN8YqdP">
+        <img src="Screenshot (774).png" alt="Rohit & Deeksha Wedding">
+        <div class="gtag">Wedding</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>Rohit &amp; Deeksha</h4><span>Wedding · Ludhiana · 2024</span></div>
+      </div>
+
+      <div class="gi rv" data-cat="event" data-v="https://youtu.be/qYkGxnAoeQ4?si=Iq_WoU7ACYuFGI1Q">
+        <img src="Screenshot (779).png" alt="25th Anniversary">
+        <div class="gtag">Event</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>25th Anniversary</h4><span>Silver Jubilee · 2025</span></div>
+      </div>
+
+      <div class="gi rv" data-cat="prewedding" data-v="https://youtu.be/9Z73awbcjXw?si=CUf2l70DfdX9v20N">
+        <img src="Screenshot (776).png" alt="Ashish & Palak Pre-Wedding">
+        <div class="gtag">Pre-Wedding</div>
+        <div class="play"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <div class="g-ov"><h4>Ashish &amp; Palak</h4><span>Countryside Pre-Wedding · 2026</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="testi">
+    <h2>What Our <em>Clients</em> Say</h2>
+    <p class="tsub">Trusted by thousands of families across Punjab</p>
+    <div class="tgrid">
+      <div class="tc rv">
+        <div class="stars">★★★★★</div>
+        <p>"V3 captured our anand karaj so beautifully — every phera, every emotion. When we watched the film, we cried all over again. Worth every rupee."</p>
+        <div class="ta"><div class="av">GN</div><div><strong>Gurpreet &amp; Navneet Singh</strong><span>Wedding · Amritsar 2024</span></div></div>
+      </div>
+      <div class="tc rv">
+        <div class="stars">★★★★★</div>
+        <p>"My maternity shoot was a dream. The team was so professional and kind — they made me feel like a queen. The photos are absolutely magical."</p>
+        <div class="ta"><div class="av">PK</div><div><strong>Priya Kapoor</strong><span>Maternity · Ludhiana 2024</span></div></div>
+      </div>
+      <div class="tc rv">
+        <div class="stars">★★★★★</div>
+        <p>"The pre-wedding film was everything we dreamed of. V3 has a gift for finding the magic in every moment. Truly the best in Punjab."</p>
+        <div class="ta"><div class="av">SG</div><div><strong>Saurav &amp; Gayatri</strong><span>Pre-Wedding · 2026</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cstrip">
+    <div>
+      <h3>Ready for Your Story?</h3>
+      <p>Limited sessions available each month — secure your date now.</p>
+    </div>
+    <a href="booking.html" class="btn-dk">Book a Session</a>
+  </div>
+
+</div><!-- #main -->
+
+<script>
+(function(){
+  var isMobile = function(){ return window.innerWidth < 768; };
+  var sb   = document.getElementById('sidebar');
+  var main = document.getElementById('main');
+  var tog  = document.getElementById('tog');
+  var ov   = document.getElementById('ov');
+  var open = !isMobile();
+
+  function apply(){
+    if(open){
+      sb.classList.remove('closed');
+      tog.classList.add('x');
+      if(isMobile()){
+        ov.classList.add('on');
+        document.body.style.overflow='hidden';
+      } else {
+        ov.classList.remove('on');
+        document.body.style.overflow='';
+        main.classList.remove('expanded');
+      }
+    } else {
+      sb.classList.add('closed');
+      tog.classList.remove('x');
+      ov.classList.remove('on');
+      document.body.style.overflow='';
+      main.classList.add('expanded');
+    }
+  }
+
+  window.toggleSb = function(){ open=!open; apply(); };
+  window.closeSb  = function(){ open=false; apply(); };
+  apply();
+
+  var rt;
+  window.addEventListener('resize',function(){
+    clearTimeout(rt);
+    rt=setTimeout(function(){
+      if(!isMobile()) main.classList.remove('expanded');
+      apply();
+    },100);
+  });
+
+  /* Filter */
+  document.querySelectorAll('.fb').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.fb').forEach(function(x){ x.classList.remove('act'); });
+      b.classList.add('act');
+      var f = b.dataset.f;
+      document.querySelectorAll('.gi').forEach(function(g){
+        var match = (f==='all' || g.dataset.cat===f);
+        g.style.display = match ? '' : 'none';
+        // reset tall on filter so grid doesn't have holes
+        if(match && f!=='all'){
+          g.classList.remove('tall');
+        } else if(match && f==='all'){
+          // restore tall class based on original data
+          if(g.dataset.tall==='1') g.classList.add('tall');
+        }
+      });
+    });
+  });
+
+  // Store original tall state
+  document.querySelectorAll('.gi.tall').forEach(function(g){ g.dataset.tall='1'; });
+
+  /* Click → YouTube */
+  document.querySelectorAll('.gi').forEach(function(g){
+    g.addEventListener('click',function(){
+      if(g.dataset.v) window.open(g.dataset.v,'_blank','noopener');
+    });
+  });
+
+  /* Scroll reveal */
+  var io = new IntersectionObserver(function(e){
+    e.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('vis'); io.unobserve(x.target); } });
+  },{threshold:.08});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
